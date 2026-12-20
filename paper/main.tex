@@ -1,0 +1,464 @@
+% Public preprint version (2026-12-20).  The author is represented by the
+% GitHub handle; a legal name and affiliation can be added for a later journal
+% submission.  The analytic theorem is not formalized in Lean.  See README.md
+% for provenance, AI-assistance disclosure, and the exact verification status.
+
+\documentclass[11pt]{article}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\TT}{\mathbb{T}}
+\newcommand{\CT}{\operatorname{CT}}
+\newcommand{\id}{\mathrm{e}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+
+\title{Equidistribution of cube orientations along closed square-lattice walks}
+\author{Ratrat\thanks{Unrefereed preprint.  The repository
+\url{https://github.com/RatmmmhSquishyRat/a403386-cube-walks} contains the
+source, verification code, and finite Lean formalization.}}
+\date{December 20, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A unit cube rolls on the square lattice.  Let $a(n)$ be the number of walks of
+length $2n$ that return the cube to its starting square and its starting
+orientation.  The OEIS entry A403386 conjectures that
+\[
+  a(n)\sim \frac{1}{12}\binom{2n}{n}^{2}\sim \frac{16^{n}}{12\pi n}.
+\]
+We prove this asymptotic.  More precisely, we show that there is
+$\lambda<16$ such that
+\[
+  a(n)=\frac{1}{12}\binom{2n}{n}^{2}+O(\lambda^{n}),
+\]
+so the relative error decays exponentially.  The proof uses the action of the
+cube rotation group $S_4$ on the four body diagonals, a Fourier decomposition
+of the two-step transition operator on $A_4$, and a spectral gap at the two
+saddle points of the lattice-walk kernel.
+\end{abstract}
+
+\section{Introduction}
+
+Place a unit cube with distinguishable faces on the square lattice.  At every
+step roll it over one of its four bottom edges onto an adjacent square; the
+four possible directions are denoted $N,S,E,W$.  For $n\ge 0$, let $a(n)$ be
+the number of sequences of $2n$ such rolls which return the cube to its
+starting square and to its starting orientation (the same top, north and east
+faces).  The first values are
+ \[
+  a(0),a(1),\ldots,a(5)=1,4,28,232,2108,20464.
+ \]
+The sequence is OEIS A403386 \cite{A403386}.
+
+Without the orientation condition, the number of closed $2n$-step walks on the
+square lattice is
+\[
+  A002894(n)=\binom{2n}{n}^{2}.
+\]
+The OEIS entry A403386 conjectures that a uniformly random closed walk leaves
+the cube in its initial orientation with asymptotic probability $1/12$, and
+in fact with exponentially small error.  The purpose of this note is to prove
+this conjecture.
+
+\begin{theorem}\label{thm:main}
+There exists $\lambda<16$ such that, as $n\to\infty$,
+\[
+  a(n)=\frac{1}{12}\binom{2n}{n}^{2}+O(\lambda^{n}).
+\]
+Consequently, as $n\to\infty$,
+\[
+  a(n)\sim \frac{A002894(n)}{12}
+        =\frac{1}{12}\binom{2n}{n}^{2}
+        \sim \frac{16^{n}}{12\pi n},
+\]
+and for every $r\in(\lambda/16,1)$,
+\[
+  \frac{12a(n)}{\binom{2n}{n}^{2}}-1=O(r^{n}).
+\]
+\end{theorem}
+
+The constant $1/12$ is the reciprocal of $\abs{A_4}=12$: every roll is an odd
+permutation of the four body diagonals, so after an even number of steps the
+orientation belongs to the alternating group $A_4$.  The proof decomposes the
+two-step transition operator under the action of $A_4$.  The constant mode
+produces exactly $A002894(n)/12$; the remaining modes have spectral radius
+strictly smaller than $16$ away from the two saddle points $\theta=(0,0)$ and
+$\theta=(\pi,\pi)$, and the Perron--Frobenius theorem supplies the required
+gap there.
+
+The argument proves the qualitative exponential decay asserted in the OEIS
+comment.  It does not identify the sharp numerical rate suggested by the
+values quoted there.
+
+\paragraph{Organization.}  Section~\ref{sec:group} introduces the permutation
+model and the two-step measure.  Section~\ref{sec:fourier} performs the Fourier
+reduction and isolates the constant mode.  Section~\ref{sec:gap} proves the
+spectral gap at the two critical angles.  Section~\ref{sec:equality} classifies
+the angles where the transition operator can reach its trivial norm bound.
+Section~\ref{sec:proof} combines the estimates and proves
+Theorem~\ref{thm:main}.
+
+\section{The orientation group and the two-step measure}\label{sec:group}
+
+Let $D=\{N,S,E,W\}$, identified with the vectors
+\[
+  N=(0,1),\quad S=(0,-1),\quad E=(1,0),\quad W=(-1,0).
+\]
+The four body diagonals of the cube are numbered $1,2,3,4$.  A $90^\circ$ roll
+induces a four-cycle (an odd permutation) on these four diagonals.  After
+choosing the numbering appropriately, rolls in directions $N$ and $E$ induce
+\[
+  r_N=(1\,3\,4\,2),\qquad r_E=(1\,2\,3\,4),
+\]
+and the opposite rolls induce the inverse permutations
+\[
+  r_S=r_N^{-1},\qquad r_W=r_E^{-1}.
+\]
+For example, in the vertex model $(\pm1,\pm1,\pm1)$, representing the body
+diagonals by the four vertices with first coordinate $1$, rotations by
+$90^\circ$ about the $x$- and $y$-axes give the two displayed four-cycles.
+The orientation after a path with directions $d_1,\ldots,d_m$ is
+$r_{d_m}\cdots r_{d_1}$; its displacement is $\sum_i d_i$.  Each $r_d$ is odd,
+so after $2n$ steps the orientation lies in
+\[
+  A_4=\{\text{even permutations}\}\subset S_4,\qquad \abs{A_4}=12.
+\]
+
+A direct permutation computation gives the following finite group facts.
+
+\begin{lemma}\label{lem:finite}
+The permutations $r_N,r_E$ generate $S_4$.  The two-step products
+\[
+  \{r_dr_{d'}:d,d'\in D\}
+\]
+generate $A_4$, the identity occurs with multiplicity $4$ among the $16$
+ordered pairs, and
+\[
+  r_Nr_W=(1\,2\,3),\qquad r_Wr_S=(2\,3\,4).
+\]
+Moreover, the distribution
+\[
+  \mu(g)=\frac{1}{16}\#\{(d,d')\in D^2:r_dr_{d'}=g\}\qquad(g\in A_4)
+\]
+satisfies $\mu(g)=\mu(g^{-1})$ for every $g\in A_4$.
+\end{lemma}
+
+\begin{proof}
+The statements about products and multiplicities are immediate from the
+displayed cycle decompositions; for instance, $r_Nr_W=(1\,2\,3)$ and
+$r_Wr_S=(2\,3\,4)$, while opposite-direction pairs yield the identity.  The
+two $3$-cycles $(1\,2\,3)$ and $(2\,3\,4)$ generate $A_4$.  For symmetry, the map
+$(d,d')\mapsto(-d',-d)$ is an involution of $D^2$, and
+\[
+  (r_dr_{d'})^{-1}=r_{d'}^{-1}r_d^{-1}=r_{-d'}r_{-d},
+\]
+so the number of pairs producing $g$ equals the number producing $g^{-1}$.
+\end{proof}
+
+Equivalently, the centered two-step walk on $A_4$ has step distribution $\mu$;
+it is irreducible because the support generates $A_4$, and aperiodic because
+$\mu(\id)>0$.  By Perron--Frobenius (or the finite-dimensional spectral
+theorem for the associated self-adjoint stochastic matrix), its constant
+eigenfunction is the unique eigenfunction with eigenvalue $1$, and all other
+eigenvalues lie strictly inside the unit disc.
+
+\section{Fourier reduction and the constant mode}\label{sec:fourier}
+
+Let $\mathbf z=(z_1,z_2)$ and, for $d=(d_1,d_2)\in D$, write
+$\mathbf z^d=z_1^{d_1}z_2^{d_2}$.  Define the group-algebra element
+\[
+  K(\mathbf z)=\sum_{d\in D}\mathbf z^d r_d\in\CC[S_4].
+\]
+Expanding $K(\mathbf z)^{2n}$ gives terms whose group product is
+$r_{d_1}\cdots r_{d_{2n}}$, whereas the physical orientation defined above is
+$r_{d_{2n}}\cdots r_{d_1}$.  The reversal bijection
+\[
+  (d_1,\ldots,d_{2n})\longmapsto(d_{2n},\ldots,d_1)
+\]
+preserves the total displacement and swaps the two products.  Hence the
+number of sequences with physical final orientation the identity equals the
+number of sequences whose product $r_{d_1}\cdots r_{d_{2n}}$ is the identity.
+We use this latter order in what follows.  Therefore
+\begin{equation}\label{eq:CT}
+  a(n)=\CT_{\mathbf z}\,[K(\mathbf z)^{2n}]_{\id},
+\end{equation}
+where $\CT$ denotes the constant term and $[X]_{\id}$ is the coefficient of the
+identity in a group-algebra element $X$.
+
+For $\theta=(\theta_1,\theta_2)\in[-\pi,\pi]^2$, put
+$z_j=e^{i\theta_j}$ and define
+\[
+  M(\theta)=\sum_{d\in D}e^{i d\cdot\theta}r_d\in\CC[S_4],
+  \qquad
+  A(\theta)=M(\theta)^2\in\CC[A_4].
+\]
+For $X\in\CC[S_4]$, let $L(X)$ be left multiplication by $X$ on
+$\CC^{S_4}$.  When $X\in\CC[A_4]$, this operator preserves $\CC[A_4]$, and we
+also write $L(X)$ for its restriction to $\CC[A_4]$; the two parity cosets are
+isometric invariant subspaces, so no ambiguity affects norms or the spectral
+analysis below.  We use the operator norm induced by the standard Euclidean
+inner product, and write $\norm{X}$ for the operator norm of $L(X)$ when no
+confusion is possible.  Since
+$K(e^{i\theta_1},e^{i\theta_2})^{2n}=A(\theta)^n$,
+Fourier orthogonality turns \eqref{eq:CT} into
+\begin{equation}\label{eq:fourier}
+  a(n)=\frac{1}{(2\pi)^2}\int_{[-\pi,\pi]^2}[A(\theta)^n]_{\id}\,d\theta.
+\end{equation}
+
+Let $u=\sum_{g\in A_4}\delta_g\in\CC^{A_4}$ be the constant vector and let $P$
+be the orthogonal projection onto $\operatorname{span}\{u\}$:
+\[
+  Pv=\frac{1}{12}u\sum_{g\in A_4}v(g).
+\]
+Write $W=u^\perp$ and, for $X=\sum_{g\in A_4}c_g g$, put
+$\varepsilon(X)=\sum_g c_g$.  Since $L(X)u=\varepsilon(X)u$ and
+$L(X)W\subset W$, one has
+\begin{equation}\label{eq:projection}
+  L(X)P=PL(X)=\varepsilon(X)P.
+\end{equation}
+If
+\[
+  s(\theta)=\sum_{d\in D}e^{i d\cdot\theta}
+          =2\cos\theta_1+2\cos\theta_2,
+\]
+then $\varepsilon(A(\theta)^n)=s(\theta)^{2n}$.  Applying
+\eqref{eq:projection} to $X=A(\theta)^n$ gives the exact decomposition
+\begin{equation}\label{eq:decomp}
+  [A(\theta)^n]_{\id}
+  =\frac{1}{12}s(\theta)^{2n}
+   +\bigl[(I-P)L(A(\theta))^n(I-P)\bigr]_{\id,\id}.
+\end{equation}
+Let
+\[
+  B(\theta)=(I-P)L(A(\theta))(I-P)\big|_{W}\in\mathcal L(W).
+\]
+Since $W$ is invariant under $L(A(\theta))$, the operator
+$(I-P)L(A(\theta))^n(I-P)$ on $\CC^{A_4}$ vanishes on $W^\perp$ and equals
+$B(\theta)^n$ on $W$; hence
+\begin{equation}\label{eq:remainder-bound}
+  \abs{\bigl[(I-P)L(A(\theta))^n(I-P)\bigr]_{\id,\id}}
+  \le \norm{B(\theta)^n}.
+\end{equation}
+Integrating \eqref{eq:decomp} over the torus, the first term gives
+\[
+  \frac{1}{(2\pi)^2}\int s(\theta)^{2n}\,d\theta
+  =\CT_{z_1,z_2}(z_1+z_1^{-1}+z_2+z_2^{-1})^{2n}
+  =\binom{2n}{n}^{2}.
+\]
+(The last identity is the standard count of closed $2n$-step square-lattice
+walks; equivalently, factor
+$z_1+z_1^{-1}+z_2+z_2^{-1}
+=(z_1^{1/2}z_2^{1/2}+z_1^{-1/2}z_2^{-1/2})
+ (z_1^{1/2}z_2^{-1/2}+z_1^{-1/2}z_2^{1/2})$.)
+Thus
+\begin{equation}\label{eq:rest}
+  a(n)=\frac{1}{12}\binom{2n}{n}^{2}+R_n,
+  \qquad
+  \abs{R_n}
+  \le\frac{1}{(2\pi)^2}\int_{[-\pi,\pi]^2}\norm{B(\theta)^n}\,d\theta.
+\end{equation}
+
+\section{Spectral gap at the two critical angles}\label{sec:gap}
+
+At $\theta=0$ we have
+\[
+  A(0)=\sum_{d,d'\in D}r_dr_{d'}.
+\]
+With the probability measure $\mu$ from Lemma~\ref{lem:finite},
+$L(A(0))=16T_\mu$, where $T_\mu$ is the Markov transition operator of the
+two-step random walk on $A_4$.  By Lemma~\ref{lem:finite}, this walk is
+irreducible and aperiodic.  Its constant eigenfunction has eigenvalue $1$;
+all other eigenvalues have modulus strictly less than $1$.  Since $\mu$ is
+symmetric, $T_\mu$ is self-adjoint, and therefore
+\[
+  \norm{B(0)}
+  =\norm{L(A(0))|_{W}}
+  =16\max\{\abs{\eta}:\eta\text{ is a nonconstant eigenvalue of }T_\mu\}
+  <16.
+\]
+By continuity of $\theta\mapsto B(\theta)$ in finite-dimensional operator
+norm, there exist an open neighborhood $U_0$ of $0$ and $\rho_1<16$ such that
+\[
+  \norm{B(\theta)}\le\rho_1\qquad(\theta\in U_0).
+\]
+At $\theta=(\pi,\pi)$ we have $e^{i d\cdot\theta}=-1$ for every $d\in D$,
+hence
+\[
+  M(\pi,\pi)=-M(0,0),\qquad
+  A(\pi,\pi)=A(0,0),\qquad
+  B(\pi,\pi)=B(0,0).
+\]
+Since $B(\theta)$ is $2\pi$-periodic in each coordinate, continuity gives an
+open neighborhood of the class of $(\pi,\pi)$ in the torus on which
+$\norm{B(\theta)}\le\rho_1$.  In the square $[-\pi,\pi]^2$ this is a union of
+neighborhoods of the four corners $(\pm\pi,\pm\pi)$; denote this union by
+$U_\pi$ and the previously chosen neighborhood of $0$ by $U_0$.
+
+\begin{remark}
+Restricted to $\CC[A_4]$, a direct calculation gives
+$\det(xI-L(A(0)))=x^{3}(x-4)^{8}(x-16)$, so the norm of $B(0)$ is in fact
+exactly $4$.  The proof only uses $\norm{B(0)}<16$.
+\end{remark}
+
+\section{The equality case for the transition operator}\label{sec:equality}
+
+For every $\theta\in[-\pi,\pi]^2$ we have
+\begin{equation}\label{eq:norm-bound}
+  \norm{M(\theta)}\le 4,
+\end{equation}
+because $L(M(\theta))=\sum_{d\in D}e^{i d\cdot\theta}L_{r_d}$ is a sum of four
+unitary operators.  The next lemma determines when equality can occur.
+
+\begin{lemma}\label{lem:equality}
+Equality holds in \eqref{eq:norm-bound} if and only if
+$\theta\equiv(0,0)$ or $\theta\equiv(\pi,\pi)\pmod{2\pi}$.
+\end{lemma}
+
+\begin{proof}
+Suppose $\norm{M(\theta)}=4$ and choose a unit vector
+$v\in\CC^{S_4}$ with $\norm{L(M(\theta))v}=4$.  Write
+$w=L(M(\theta))v$.  The four vectors $e^{i d\cdot\theta}L_{r_d}v$ are unit
+vectors whose sum is $w$ and whose norms add to $4$; strict convexity of the
+Euclidean norm forces all four to be equal:
+\begin{equation}\label{eq:equal-summands}
+  e^{i d\cdot\theta}L_{r_d}v=w\qquad(d\in D).
+\end{equation}
+For $d,d'\in D$, applying the inverse of the $d'$-equation to
+\eqref{eq:equal-summands} gives
+\begin{equation}\label{eq:eigen-relation}
+  L_{r_{d'}^{-1}r_d}v=e^{-i(d-d')\cdot\theta}v.
+\end{equation}
+Since $D$ is inverse-closed, the elements $r_{d'}^{-1}r_d$ are precisely the
+two-step products $r_{d''}r_d$, which generate $A_4$ by
+Lemma~\ref{lem:finite}.  Thus $v$ is a common eigenvector for the left action
+of $A_4$.  Write
+\[
+  L_hv=\chi(h)v\qquad(h\in A_4).
+\]
+Because $v\ne0$, the scalar $\chi(h)$ is multiplicative in $h$, and
+$\chi:A_4\to\CC^\times$ is a character.  The commutator subgroup of $A_4$ is
+the Klein four-group $V_4$, so $\chi$ is trivial on $V_4$.
+
+Now take $d=N$, $d'=S$.  Then
+\[
+  r_{d'}^{-1}r_d=r_S^{-1}r_N=r_N^{2}=(1\,4)(2\,3)\in V_4,
+  \qquad d-d'=(0,2),
+\]
+and \eqref{eq:eigen-relation} yields $e^{-2i\theta_2}=1$.  Similarly, taking
+$d=E$, $d'=W$ gives $e^{-2i\theta_1}=1$.  Hence
+$\theta_1,\theta_2\in\pi\ZZ$.  Finally, take $d=E$, $d'=N$.  The element
+$r_N^{-1}r_E=(1\,4\,2)$ has order $3$, and its eigenvalue in
+\eqref{eq:eigen-relation} is
+$e^{-i(\theta_1-\theta_2)}=e^{i(\theta_2-\theta_1)}$, which must be a cube
+root of unity.  Since $\theta_1,\theta_2\in\pi\ZZ$, this scalar lies in
+$\{\pm1\}$, and therefore it equals $1$.  Thus
+$\theta_1\equiv\theta_2\pmod{2\pi}$, and together with
+$\theta_j\in\pi\ZZ$ this forces $\theta\equiv(0,0)$ or $(\pi,\pi)\pmod{2\pi}$.
+
+Conversely, at $(0,0)$ a constant vector is an eigenvector of $L(M(0,0))$ with
+eigenvalue $4$, and at $(\pi,\pi)$ we have $M(\pi,\pi)=-M(0,0)$.
+\end{proof}
+
+\section{Completion of the proof}\label{sec:proof}
+
+Let $K=[-\pi,\pi]^2\setminus(U_0\cup U_\pi)$.  By
+Lemma~\ref{lem:equality}, $\norm{M(\theta)}<4$ on the compact set $K$; here
+$U_\pi$ contains neighborhoods of all four representatives of the torus point
+$(\pi,\pi)$.  Hence there is $c>0$ with
+\[
+  \norm{M(\theta)}\le 4-c\qquad(\theta\in K).
+\]
+For $\theta\in K$, submultiplicativity and $L(A(\theta))=L(M(\theta))^2$ give
+\[
+  \norm{B(\theta)^n}
+  \le \norm{(I-P)L(A(\theta))^n(I-P)}
+  \le \norm{M(\theta)}^{2n}
+  \le (4-c)^{2n}.
+\]
+For $\theta\in U_0\cup U_\pi$ we have, by the spectral gap,
+$\norm{B(\theta)^n}\le\rho_1^n$.  Put
+\[
+  \lambda=\max\{\rho_1,(4-c)^2\}<16.
+\]
+Then $\norm{B(\theta)^n}\le\lambda^n$ for all
+$\theta\in[-\pi,\pi]^2$ and all $n\ge0$.  From \eqref{eq:rest},
+\[
+  \abs{R_n}\le\lambda^n.
+\]
+This proves the first assertion of Theorem~\ref{thm:main}.  Stirling's formula
+gives
+\[
+  \binom{2n}{n}=\frac{4^{n}}{\sqrt{\pi n}}\,(1+o(1)),
+\]
+so
+\[
+  a(n)=\frac{1}{12}\frac{16^{n}}{\pi n}(1+o(1))
+      \sim \frac{16^{n}}{12\pi n}.
+\]
+Finally,
+\[
+  \frac{12a(n)}{\binom{2n}{n}^{2}}-1
+  =O\!\left(n\Bigl(\frac{\lambda}{16}\Bigr)^{n}\right),
+\]
+and for any $r\in(\lambda/16,1)$ this is $O(r^n)$.  This completes the
+proof of Theorem~\ref{thm:main}.
+
+\section{Verification and remarks}\label{sec:verification}
+
+The finite permutation computations in Lemma~\ref{lem:finite}, the
+characteristic polynomial in the remark of Section~\ref{sec:gap}, and the
+initial terms $a(0),\ldots,a(5)$ were checked by a short Python script
+accompanying this note.  In particular, the two-step support generates $A_4$,
+the identity occurs with multiplicity $4$, and
+\[
+  a(0),\ldots,a(5)=1,4,28,232,2108,20464,
+\]
+in agreement with OEIS A403386.  The analytic argument above is an informal
+proof; no formal proof-assistant verification of Theorem~\ref{thm:main} is
+claimed.  A small Lean 4 project in the repository kernel-checks the finite
+permutation facts of Lemma~\ref{lem:finite} and the initial terms, but not the
+analytic argument.
+
+The proof proves the asymptotic and a qualitative exponential decay of the
+relative error.  It does not determine the sharp rate; the numerical values
+quoted in the OEIS entry suggest a faster decay than the general bound
+produces.
+
+\paragraph{Provenance and AI assistance.}
+This note, the Python verification script, and the finite Lean project were
+prepared in an autonomous research session using DeepSeek Harness.  The human
+author is the repository owner and takes responsibility for the content.  The
+analytic proof is not peer reviewed and Theorem~\ref{thm:main} is not formalized
+in Lean; only the finite computations described above are machine-checked.
+The repository is an unrefereed preprint, not a journal publication.
+
+\begin{thebibliography}{9}
+
+\bibitem{A403386}
+OEIS Foundation Inc.,
+\emph{Sequence A403386}, \url{https://oeis.org/A403386},
+created December 16, 2026; accessed December 20, 2026.
+
+\bibitem{A002894}
+OEIS Foundation Inc.,
+\emph{Sequence A002894}, \url{https://oeis.org/A002894},
+accessed December 20, 2026.
+
+\end{thebibliography}
+
+\end{document}

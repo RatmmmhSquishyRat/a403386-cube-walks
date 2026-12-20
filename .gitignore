@@ -1,0 +1,21 @@
+# Lean build artifacts and toolchains
+lean/.elan/
+lean/A403386/.lake/
+lean/A403386/.git/
+
+# Python
+__pycache__/
+*.pyc
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.synctex.gz
+paper/*.fls
+paper/*.fdb_latexmk
+
+# OS/editor
+.DS_Store
+*~

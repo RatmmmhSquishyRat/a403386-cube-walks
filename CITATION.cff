@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this preprint, please cite the repository. A DOI or journal reference may be added later."
+type: software
+title: "Equidistribution of cube orientations along closed square-lattice walks"
+authors:
+  - name: "Ratrat"
+    alias: "RatmmmhSquishyRat"
+date-released: "2026-12-20"
+version: "1.0.0"
+license: MIT
+url: "https://github.com/RatmmmhSquishyRat/a403386-cube-walks"
+repository-code: "https://github.com/RatmmmhSquishyRat/a403386-cube-walks"
+abstract: >-
+  Let a(n) be the number of 2n-step walks on the square lattice that return a
+  rolled cube to its starting square in its starting orientation. We prove the
+  asymptotic conjecture in OEIS A403386: a(n) = C(2n,n)^2/12 + O(lambda^n) for
+  some lambda < 16, hence a(n) ~ 16^n/(12*pi*n). The proof uses the action of
+  S_4 on the cube's four body diagonals, a Fourier decomposition of the
+  two-step transition operator on A_4, and a spectral-gap argument. This is an
+  unrefereed preprint; the analytic theorem is not formalized in Lean.
+keywords:
+  - combinatorics
+  - random walks
+  - cube
+  - OEIS A403386
+  - spectral gap
+  - Lean 4

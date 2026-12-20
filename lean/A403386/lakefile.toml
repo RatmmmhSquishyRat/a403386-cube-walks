@@ -1,0 +1,6 @@
+name = "A403386"
+version = "0.1.0"
+defaultTargets = ["A403386"]
+
+[[lean_lib]]
+name = "A403386"
